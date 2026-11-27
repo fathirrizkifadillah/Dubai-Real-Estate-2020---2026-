@@ -1,0 +1,12 @@
+{
+  "source": "Frankfurter ECB Live API + CBUAE AED Peg",
+  "as_of": "2026-11-26",
+  "fetched_at_utc": "2026-11-26T15:24:07.010583+00:00",
+  "rates": {
+    "USD": 1.0,
+    "AED": 3.6725,
+    "SGD": 1.2905,
+    "GBP": 0.76314,
+    "IDR": 18394.0
+  }
+}

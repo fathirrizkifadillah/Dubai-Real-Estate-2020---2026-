@@ -1,0 +1,303 @@
+{
+  "generated_at_utc": "2026-11-26T15:28:40.436770+00:00",
+  "global_manifest": {
+    "DXB": {
+      "city": "Dubai",
+      "country": "UAE",
+      "currency": "AED",
+      "rows": 15000,
+      "districts": 52,
+      "median_price_usd": 737000.0,
+      "median_psf_usd": 392.3761350033576,
+      "temporal_coverage": "2024-06-12 to 2026-04-29",
+      "source_type": "Open Market Listings & DLD Panels",
+      "source_name": "Kaggle: sergionefedov/dubai-real-estate-sales-and-rentals-20202026"
+    },
+    "JKT": {
+      "city": "Jakarta (Jabodetabek)",
+      "country": "Indonesia",
+      "currency": "IDR",
+      "rows": 3527,
+      "districts": 9,
+      "median_price_usd": 81548.33097749266,
+      "median_psf_usd": 72.15321777615463,
+      "temporal_coverage": "Cross-sectional snapshot",
+      "source_type": "Open Market Asking Listings",
+      "source_name": "Kaggle: nafisbarizki/daftar-harga-rumah-jabodetabek (Rumah123)"
+    },
+    "LON": {
+      "city": "London",
+      "country": "United Kingdom",
+      "currency": "GBP",
+      "rows": 15000,
+      "districts": 33,
+      "median_price_usd": 655187.7768168356,
+      "median_psf_usd": null,
+      "temporal_coverage": "2025-12-02 to 2026-09-30",
+      "source_type": "Official Government Deed (Registry CSV)",
+      "source_name": "UK HM Land Registry \u2014 Price Paid Data (Greater London)"
+    },
+    "NYC": {
+      "city": "New York City",
+      "country": "United States",
+      "currency": "USD",
+      "rows": 14306,
+      "districts": 5,
+      "median_price_usd": 988000.0,
+      "median_psf_usd": 539.6607360893074,
+      "temporal_coverage": "2026-02-28 to 2026-10-30",
+      "source_type": "Official Government Deed (Live API)",
+      "source_name": "NYC Open Data \u2014 Department of Finance Rolling Sales"
+    },
+    "SGP": {
+      "city": "Singapore",
+      "country": "Singapore",
+      "currency": "SGD",
+      "rows": 15000,
+      "districts": 26,
+      "median_price_usd": 494382.0224719101,
+      "median_psf_usd": 465.9809529451906,
+      "temporal_coverage": "2026-05-01 to 2026-11-01",
+      "source_type": "Official Government Deed (Live API)",
+      "source_name": "Singapore data.gov.sg \u2014 HDB Resale Flat Prices"
+    }
+  },
+  "global_5city_avm": {
+    "train_rows": 50254,
+    "test_rows": 12565,
+    "q10_q90_coverage": 0.7769996020692399,
+    "mae": 251042.5595095997,
+    "mape": 0.22692316375369614,
+    "mdape": 0.12977756223403372,
+    "pe10": 0.4126541981695185,
+    "pe20": 0.6540389972144847,
+    "error_band": 287058.9792646294,
+    "r2": 0.6224568532550682,
+    "dummy_city_median_baseline": {
+      "mae": 513089.28858372825,
+      "mape": 0.6459418540446459,
+      "mdape": 0.3478260869565217,
+      "pe10": 0.161241543971349,
+      "pe20": 0.3087942697970553,
+      "error_band": 570000.0,
+      "r2": 0.024072237288218168
+    },
+    "per_city": {
+      "DXB": {
+        "mae": 170956.68869877915,
+        "mape": 0.1447695385243793,
+        "mdape": 0.11594511761990131,
+        "pe10": 0.43366666666666664,
+        "pe20": 0.7413333333333333,
+        "error_band": 255582.62442327233,
+        "r2": 0.9402654547272324,
+        "q10_q90_coverage": 0.7476666666666667,
+        "test_rows": 3000,
+        "city": "Dubai"
+      },
+      "JKT": {
+        "mae": 55963.06098106179,
+        "mape": 0.26937517158422747,
+        "mdape": 0.16574898942215072,
+        "pe10": 0.3186344238975818,
+        "pe20": 0.5590327169274538,
+        "error_band": 50458.86433511499,
+        "r2": 0.7188374580596761,
+        "q10_q90_coverage": 0.7937411095305832,
+        "test_rows": 703,
+        "city": "Jakarta (Jabodetabek)"
+      },
+      "LON": {
+        "mae": 280231.04213957494,
+        "mape": 0.3147965026808686,
+        "mdape": 0.22609781734927514,
+        "pe10": 0.22766666666666666,
+        "pe20": 0.45166666666666666,
+        "error_band": 337913.9863426534,
+        "r2": 0.31138402358533623,
+        "q10_q90_coverage": 0.817,
+        "test_rows": 3000,
+        "city": "London"
+      },
+      "NYC": {
+        "mae": 574466.2654794205,
+        "mape": 0.3745771761579028,
+        "mdape": 0.212670196625027,
+        "pe10": 0.25122292103424176,
+        "pe20": 0.47658979734451434,
+        "error_band": 624678.7875251524,
+        "r2": 0.4307454274447994,
+        "q10_q90_coverage": 0.7973445143256463,
+        "test_rows": 2862,
+        "city": "New York City"
+      },
+      "SGP": {
+        "mae": 39107.36135042336,
+        "mape": 0.07039360172060613,
+        "mdape": 0.05475974224134372,
+        "pe10": 0.7526666666666667,
+        "pe20": 0.9606666666666667,
+        "error_band": 59655.044960267696,
+        "r2": 0.9026900331798304,
+        "q10_q90_coverage": 0.743,
+        "test_rows": 3000,
+        "city": "Singapore"
+      }
+    }
+  },
+  "dataset_manifest": {
+    "area_prices_monthly": {
+      "rows": 6384,
+      "cols": 14,
+      "temporal_coverage": "2020-01-01 to 2026-04-01"
+    },
+    "metro_stations": {
+      "rows": 55,
+      "cols": 6,
+      "temporal_coverage": "Static Network"
+    },
+    "off_plan": {
+      "rows": 12000,
+      "cols": 28,
+      "temporal_coverage": "2021-01-01 to 2026-04-29"
+    },
+    "rentals": {
+      "rows": 25000,
+      "cols": 24,
+      "temporal_coverage": "2021-01-01 to 2026-04-29"
+    },
+    "secondary_sales": {
+      "rows": 50000,
+      "cols": 29,
+      "temporal_coverage": "2020-01-01 to 2026-04-29"
+    }
+  },
+  "secondary_avm": {
+    "mae": 298633.0753292735,
+    "mape": 0.21961894457453135,
+    "mdape": 0.21943065831371733,
+    "pe10": 0.16488718775181305,
+    "pe20": 0.43281627719580984,
+    "error_band": 446744.89694514446,
+    "r2": 0.8287089500688266,
+    "q10_q90_coverage": 0.7438557614826753,
+    "cutoff": "2025-01-31 00:00:00",
+    "train_rows": 39709,
+    "test_rows": 9928,
+    "baselines": {
+      "dummy_median": {
+        "mae": 897424.2546333602,
+        "mape": 1.1067551566508698,
+        "mdape": 0.6991851464238559,
+        "pe10": 0.05298146655922643,
+        "pe20": 0.10676873489121676,
+        "error_band": 1341879.9999999995,
+        "r2": -0.19616398327924212
+      },
+      "ridge_linear": {
+        "mae": 322389.2174877694,
+        "mape": 0.2449745014008708,
+        "mdape": 0.23914091334680915,
+        "pe10": 0.1925866236905721,
+        "pe20": 0.4143835616438356,
+        "error_band": 497250.1013419224,
+        "r2": 0.8275022580728292
+      }
+    }
+  },
+  "offplan_avm": {
+    "mae": 362198.4552528633,
+    "mape": 0.16581202854855254,
+    "mdape": 0.15396347257608084,
+    "pe10": 0.3045833333333333,
+    "pe20": 0.6583333333333333,
+    "error_band": 535869.9393535429,
+    "r2": 0.8508636747644971,
+    "cutoff": "2025-04-06 00:00:00",
+    "train_rows": 9597,
+    "test_rows": 2400,
+    "baselines": {
+      "ridge_linear": {
+        "mae": 415039.24829260225,
+        "mape": 0.20473086700982113,
+        "mdape": 0.1916944589693505,
+        "pe10": 0.255,
+        "pe20": 0.5191666666666667,
+        "error_band": 672531.3306430005,
+        "r2": 0.8841935324982005
+      }
+    }
+  },
+  "deal_classifier": {
+    "accuracy": 0.9090451248992748,
+    "macro_f1": 0.7825519340781205,
+    "macro_roc_auc": 0.97236287512112,
+    "dummy_accuracy": 0.3433722804190169,
+    "dummy_macro_f1": 0.25457909147926533,
+    "corridor_pct": 15.0,
+    "test_rows": 9928,
+    "cv_performance": [
+      {
+        "Fold": "Fold 1",
+        "Train_Size": 9928,
+        "Test_Size": 9927,
+        "Accuracy": 0.8501057721365971,
+        "Macro_F1": 0.7681936932661091
+      },
+      {
+        "Fold": "Fold 2",
+        "Train_Size": 19855,
+        "Test_Size": 9927,
+        "Accuracy": 0.9544676135791277,
+        "Macro_F1": 0.7364471483810432
+      },
+      {
+        "Fold": "Fold 3",
+        "Train_Size": 29782,
+        "Test_Size": 9927,
+        "Accuracy": 0.958698499043014,
+        "Macro_F1": 0.7139446512227036
+      }
+    ]
+  },
+  "clustering": {
+    "n_zones": 52,
+    "k": 4,
+    "silhouette_score": 0.34581956785681195,
+    "davies_bouldin_index": 0.9971696958236818,
+    "pca_explained_variance": [
+      0.31362941897220753,
+      0.22703886179779542
+    ]
+  },
+  "prophet_cv": {
+    "prophet_rmse_usd_sqft": 41.4548625131313,
+    "prophet_mape": 0.06889937034383883,
+    "naive_persistence_rmse_usd_sqft": 21.666602564007736,
+    "naive_persistence_mape": 0.03770562193857856,
+    "prophet_beats_naive_mape": false,
+    "cv_config": {
+      "initial": "1095 days",
+      "period": "180 days",
+      "horizon": "365 days"
+    }
+  },
+  "spatial_moran_i": {
+    "n_zones": 52,
+    "moran_i": 0.158449062124539,
+    "expected_i": -0.0196078431372549,
+    "z_score": 7.0080392475285285,
+    "pseudo_p_val": 0.001,
+    "is_spatially_clustered": true
+  },
+  "hedonic_ols": {
+    "n_obs": 10000,
+    "rsquared": 0.8712891673256344,
+    "rsquared_adj": 0.8710570467978177,
+    "fvalue": 4185.36650919308,
+    "cov_type": "HC3",
+    "reference_view": "community",
+    "bp_pvalue": 9.130723200393677e-105,
+    "max_vif": 17.208945976529606
+  }
+}

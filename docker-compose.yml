@@ -1,15 +1,22 @@
-version: '3.8'
-
 services:
-  dubai-dashboard:
-    build: 
+  khor-dxb:
+    build:
       context: .
       dockerfile: Dockerfile
-    container_name: dubai-dashboard
+    container_name: khor-dxb-dashboard
     ports:
-      - "8501:8501"  # Port host : Port container
+      - "8501:8501"
     volumes:
-      - .:/app
+      - kaggle_cache:/home/appuser/.cache/kagglehub
     environment:
       - PYTHONUNBUFFERED=1
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 25s
     restart: unless-stopped
+
+volumes:
+  kaggle_cache:

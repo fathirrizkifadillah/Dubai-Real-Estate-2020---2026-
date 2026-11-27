@@ -1,0 +1,33 @@
+name: CI — KHOR GLOBAL Quality & Tests
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install core & test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pandas numpy scipy scikit-learn statsmodels joblib pytest
+
+      - name: Static syntax check across all Python modules
+        run: |
+          python -m py_compile data_connectors/global_etl.py analytics_core.py data_validation.py train_models.py app.py utils/ui_helpers.py app_pages/*.py
+
+      - name: Run unit test suite
+        run: |
+          pytest -v tests/test_analytics_core.py tests/test_data_validation.py
