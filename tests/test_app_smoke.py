@@ -36,6 +36,24 @@ def test_all_six_redesigned_pages_boot_without_exceptions():
         assert not at.exception, f"Page {page_rel} raised exception: {at.exception}"
 
 
+@pytest.mark.skipif(not (GLOBAL_DATA_EXISTS and DUBAI_CACHE_EXISTS), reason="Local data/kagglehub cache unavailable")
+def test_dark_theme_and_indonesian_language_toggle():
+    at = AppTest.from_file(ROOT / "app.py", default_timeout=60)
+    at.session_state["display_lang"] = "ID"
+    at.session_state["display_theme"] = "Dark"
+    at.run()
+    assert not at.exception, f"Dark+ID Home raised exception: {at.exception}"
+    for page_rel in [
+        "app_pages/02_ai_classifier_valuation.py",
+        "app_pages/03_market_clustering.py",
+        "app_pages/04_portfolio_arbitrage_dss.py",
+        "app_pages/05_city_deep_research.py",
+        "app_pages/06_data_governance.py",
+    ]:
+        at.switch_page(page_rel).run()
+        assert not at.exception, f"Dark+ID {page_rel} raised exception: {at.exception}"
+
+
 @pytest.mark.skipif(not (ROOT / "models" / "global_valuation_model.joblib").exists(), reason="Global AVM artifact not built")
 def test_global_5city_avm_inference_across_all_hubs():
     pkg = joblib.load(ROOT / "models" / "global_valuation_model.joblib")

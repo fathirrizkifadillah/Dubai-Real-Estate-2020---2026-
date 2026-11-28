@@ -1,6 +1,6 @@
 """
 Shared Data Loading, Resource Caching, Multi-Currency FX Formatting,
-and Architectural Light Blueprint UI Helpers for KHOR GLOBAL.
+and Dual-Theme (Editorial Light Blueprint / Refined Obsidian Dark) UI Helpers for KHOR GLOBAL.
 """
 
 from __future__ import annotations
@@ -25,19 +25,76 @@ CURRENCY_SYMBOLS: dict[str, str] = {
 }
 
 CITY_COLORS: dict[str, str] = {
-    "DXB": "#B45309",
-    "SGP": "#0F766E",
-    "LON": "#1D4ED8",
-    "NYC": "#6D28D9",
-    "JKT": "#C2410C",
+    "DXB": "#D97706",
+    "SGP": "#0D9488",
+    "LON": "#2563EB",
+    "NYC": "#7C3AED",
+    "JKT": "#EA580C",
 }
 
 SEGMENT_COLORS: dict[str, str] = {
-    "Segment A: Global Prime & Ultra-Luxury Freehold": "#B45309",
-    "Segment B: Regulated Leasehold & Urban Flat Hubs": "#0F766E",
-    "Segment C: Core Metropolitan Freehold & Mixed Hubs": "#1D4ED8",
-    "Segment D: Accessible & Emerging Commuter Belts": "#C2410C",
+    "Segment A: Global Prime & Ultra-Luxury Freehold": "#D97706",
+    "Segment B: Regulated Leasehold & Urban Flat Hubs": "#0D9488",
+    "Segment C: Core Metropolitan Freehold & Mixed Hubs": "#2563EB",
+    "Segment D: Accessible & Emerging Commuter Belts": "#EA580C",
 }
+
+
+# ----------------- DUAL THEME DESIGN TOKENS -----------------
+def get_theme_mode() -> str:
+    mode = st.session_state.get("display_theme", "Light")
+    return "Dark" if str(mode).lower() == "dark" else "Light"
+
+
+def get_theme_tokens() -> dict[str, str]:
+    """Return WCAG-compliant color and chart tokens for Editorial Light or Refined Obsidian Dark."""
+    if get_theme_mode() == "Dark":
+        return {
+            "mode": "Dark",
+            "bg": "#0B1120",
+            "surface": "#111827",
+            "sidebar": "#0F172A",
+            "border": "#1F2937",
+            "input_bg": "#1E293B",
+            "text": "#F1F5F9",
+            "muted": "#94A3B8",
+            "accent": "#38BDF8",
+            "plotly_template": "plotly_dark",
+            "plot_bg": "#111827",
+            "grid": "#1E293B",
+            "axis_line": "#334155",
+            "legend_bg": "rgba(17,24,39,0.92)",
+            "hover_bg": "#F8FAFC",
+            "hover_text": "#0F172A",
+            "map_style": "carto-darkmatter",
+            "positive": "#10B981",
+            "warning": "#F59E0B",
+            "danger": "#F87171",
+            "info": "#38BDF8",
+        }
+    return {
+        "mode": "Light",
+        "bg": "#F7F9FB",
+        "surface": "#FFFFFF",
+        "sidebar": "#FFFFFF",
+        "border": "#E2E8F0",
+        "input_bg": "#FFFFFF",
+        "text": "#0F172A",
+        "muted": "#475569",
+        "accent": "#1D4ED8",
+        "plotly_template": "plotly_white",
+        "plot_bg": "#FFFFFF",
+        "grid": "#E2E8F0",
+        "axis_line": "#CBD5E1",
+        "legend_bg": "rgba(255,255,255,0.92)",
+        "hover_bg": "#0F172A",
+        "hover_text": "#FFFFFF",
+        "map_style": "carto-positron",
+        "positive": "#0F766E",
+        "warning": "#B45309",
+        "danger": "#B91C1C",
+        "info": "#1D4ED8",
+    }
 
 
 # ----------------- CACHED DATA LOADERS -----------------
@@ -232,9 +289,9 @@ def fmt_money(usd_val: float | None, prefs: dict, compact: bool = False) -> str:
     sym = prefs["sym"]
     if prefs["currency"] == "IDR":
         if abs(val) >= 1_000_000_000:
-            return f"Rp {val / 1_000_000_000:.2f}B"
+            return f"Rp {val / 1_000_000_000:.2f}M" if st.session_state.get("display_lang") == "ID" else f"Rp {val / 1_000_000_000:.2f}B"
         if abs(val) >= 1_000_000:
-            return f"Rp {val / 1_000_000:.0f}M"
+            return f"Rp {val / 1_000_000:.0f}Jt" if st.session_state.get("display_lang") == "ID" else f"Rp {val / 1_000_000:.0f}M"
         return f"Rp {val:,.0f}"
     if compact:
         if abs(val) >= 1_000_000:
@@ -250,35 +307,40 @@ def fmt_rate(usd_per_sqft: float | None, prefs: dict) -> str:
     val = float(usd_per_sqft) * prefs["rate_mult"]
     sym, unit = prefs["sym"], prefs["unit"]
     if prefs["currency"] == "IDR":
-        return f"Rp {val / 1_000_000:.1f}M/{unit}" if abs(val) >= 1_000_000 else f"Rp {val:,.0f}/{unit}"
+        if abs(val) >= 1_000_000:
+            sfx = "Jt" if st.session_state.get("display_lang") == "ID" else "M"
+            return f"Rp {val / 1_000_000:.1f}{sfx}/{unit}"
+        return f"Rp {val:,.0f}/{unit}"
     return f"{sym}{val:,.0f}/{unit}"
 
 
-# ----------------- ARCHITECTURAL LIGHT PLOTLY & UI COMPONENTS -----------------
+# ----------------- THEME-AWARE PLOTLY & EDITORIAL UI COMPONENTS -----------------
 def style_plotly(fig: go.Figure, height: int = 390, legend_top: bool = False) -> go.Figure:
-    """Apply crisp Editorial Light Architectural styling to every Plotly chart."""
+    """Apply consistent Editorial Light or Refined Obsidian Dark styling to every Plotly figure."""
+    tk = get_theme_tokens()
     legend_cfg = (
-        dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, bgcolor="rgba(255,255,255,0)")
+        dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, bgcolor="rgba(0,0,0,0)", font=dict(color=tk["text"]))
         if legend_top
-        else dict(bgcolor="rgba(255,255,255,0.92)", bordercolor="#E2E8F0", borderwidth=1)
+        else dict(bgcolor=tk["legend_bg"], bordercolor=tk["border"], borderwidth=1, font=dict(color=tk["text"]))
     )
     fig.update_layout(
-        template="plotly_white",
+        template=tk["plotly_template"],
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="#FFFFFF",
-        font=dict(family="IBM Plex Sans, Inter, sans-serif", color="#0F172A", size=12),
+        plot_bgcolor=tk["plot_bg"],
+        font=dict(family="IBM Plex Sans, Inter, sans-serif", color=tk["text"], size=12),
+        title_font=dict(color=tk["text"]),
         height=height,
         margin=dict(l=12, r=12, t=42, b=16),
         legend=legend_cfg,
-        hoverlabel=dict(bgcolor="#0F172A", font_color="#FFFFFF", font_family="IBM Plex Sans, sans-serif"),
+        hoverlabel=dict(bgcolor=tk["hover_bg"], font_color=tk["hover_text"], font_family="IBM Plex Sans, sans-serif"),
     )
-    fig.update_xaxes(gridcolor="#E2E8F0", zerolinecolor="#CBD5E1", linecolor="#CBD5E1")
-    fig.update_yaxes(gridcolor="#E2E8F0", zerolinecolor="#CBD5E1", linecolor="#CBD5E1")
+    fig.update_xaxes(gridcolor=tk["grid"], zerolinecolor=tk["axis_line"], linecolor=tk["axis_line"], tickfont=dict(color=tk["muted"]), title_font=dict(color=tk["text"]))
+    fig.update_yaxes(gridcolor=tk["grid"], zerolinecolor=tk["axis_line"], linecolor=tk["axis_line"], tickfont=dict(color=tk["muted"]), title_font=dict(color=tk["text"]))
     return fig
 
 
 def render_page_header(title: str, subtitle: str, context_note: str | None = None) -> None:
-    """Render clean editorial page title without ALL-CAPS eyebrows or emoji clutter."""
+    """Render clean editorial page header adapting automatically to Light or Dark mode."""
     st.markdown(f"<h1 class='khor-title'>{title}</h1>", unsafe_allow_html=True)
     st.markdown(f"<p class='khor-subtitle'>{subtitle}</p>", unsafe_allow_html=True)
     if context_note:
@@ -286,22 +348,34 @@ def render_page_header(title: str, subtitle: str, context_note: str | None = Non
 
 
 def render_verdict_banner(label: str, headline: str, detail: str, tone: str = "info") -> None:
-    """Render an accessible semantic banner (tone: positive | warning | danger | info)."""
-    palette = {
-        "positive": ("#F0FDFA", "#0F766E", "#134E4A"),
-        "warning": ("#FFFBEB", "#B45309", "#78350F"),
-        "danger": ("#FEF2F2", "#B91C1C", "#7F1D1D"),
-        "info": ("#EFF6FF", "#1D4ED8", "#1E3A8A"),
-    }
-    bg, accent, ink = palette.get(tone, palette["info"])
+    """Render an accessible semantic banner with high-contrast Light & Dark variants."""
+    is_dark = get_theme_mode() == "Dark"
+    if is_dark:
+        palette = {
+            "positive": ("#0A2923", "#10B981", "#D1FAE5", "#CBD5E1"),
+            "warning": ("#2B1F0A", "#F59E0B", "#FEF3C7", "#CBD5E1"),
+            "danger": ("#2C1215", "#F87171", "#FEE2E2", "#CBD5E1"),
+            "info": ("#0F1E38", "#38BDF8", "#E0F2FE", "#CBD5E1"),
+        }
+        border_outer = "#1F2937"
+    else:
+        palette = {
+            "positive": ("#F0FDFA", "#0F766E", "#134E4A", "#334155"),
+            "warning": ("#FFFBEB", "#B45309", "#78350F", "#334155"),
+            "danger": ("#FEF2F2", "#B91C1C", "#7F1D1D", "#334155"),
+            "info": ("#EFF6FF", "#1D4ED8", "#1E3A8A", "#334155"),
+        }
+        border_outer = "#E2E8F0"
+
+    bg, accent, ink, body_ink = palette.get(tone, palette["info"])
     st.markdown(
         f"""
-        <div style="background:{bg}; border-left:4px solid {accent}; border-top:1px solid #E2E8F0;
-                    border-right:1px solid #E2E8F0; border-bottom:1px solid #E2E8F0;
+        <div style="background:{bg}; border-left:4px solid {accent}; border-top:1px solid {border_outer};
+                    border-right:1px solid {border_outer}; border-bottom:1px solid {border_outer};
                     border-radius:6px; padding:14px 18px; margin:8px 0 16px 0;">
             <div style="font-size:0.78rem; font-weight:600; color:{accent}; margin-bottom:2px;">{label}</div>
             <div style="font-size:1.18rem; font-weight:700; color:{ink}; margin-bottom:4px;">{headline}</div>
-            <div style="font-size:0.88rem; color:#334155; line-height:1.5;">{detail}</div>
+            <div style="font-size:0.88rem; color:{body_ink}; line-height:1.5;">{detail}</div>
         </div>
         """,
         unsafe_allow_html=True,

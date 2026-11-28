@@ -50,6 +50,7 @@ def cmd_test() -> None:
                 ROOT / "train_models.py",
                 ROOT / "manage.py",
                 ROOT / "data_connectors" / "global_etl.py",
+                ROOT / "utils" / "i18n.py",
                 ROOT / "utils" / "ui_helpers.py",
                 *(ROOT / "core").glob("*.py"),
                 *(ROOT / "app_pages").glob("*.py"),

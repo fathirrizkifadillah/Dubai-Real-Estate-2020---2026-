@@ -26,7 +26,7 @@ jobs:
 
       - name: Static syntax check across all Python modules
         run: |
-          python -m py_compile manage.py analytics_core.py data_validation.py train_models.py app.py core/*.py data_connectors/global_etl.py utils/ui_helpers.py app_pages/*.py
+          python -m py_compile manage.py analytics_core.py data_validation.py train_models.py app.py core/*.py data_connectors/global_etl.py utils/*.py app_pages/*.py
 
       - name: Run unit test suite
         run: |
