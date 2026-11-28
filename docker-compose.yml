@@ -1,9 +1,9 @@
 services:
-  khor-dxb:
+  khor-global:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: khor-dxb-dashboard
+    container_name: khor-global-platform
     ports:
       - "8501:8501"
     volumes:

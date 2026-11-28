@@ -1,161 +1,165 @@
 """
-KHOR GLOBAL — Cross-Border Real Estate Market Intelligence & Decision Support Platform.
-Covers 5 Global Hubs: Dubai (DXB) · Singapore (SGP) · London (LON) · New York City (NYC) · Jakarta (JKT).
-Modern Streamlit 1.66+ multipage entry point using st.navigation & st.Page.
+KHOR GLOBAL — Cross-Border Real Estate Intelligence Platform
+Editorial Light Blueprint Multipage Entrypoint (Streamlit 1.66+ st.navigation).
 """
 
 from __future__ import annotations
 import streamlit as st
+from utils.ui_helpers import load_fx_rates
 
-from utils.ui_helpers import load_fx_rates, load_global_canonical
-
-# ----------------- PAGE CONFIGURATION -----------------
 st.set_page_config(
-    page_title="KHOR GLOBAL | 5-City Real Estate Intelligence & DSS",
-    page_icon="❖",
+    page_title="KHOR GLOBAL — Cross-Border Real Estate Intelligence",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# ----------------- ARCHITECTURAL DARK DESIGN SYSTEM -----------------
-st.html(
+# Editorial Light Architectural Blueprint Design System (IBM Plex Sans + IBM Plex Mono)
+st.markdown(
     """
     <style>
-    :root {
-        --bg-main: #090d16;
-        --bg-card: #111726;
-        --border-subtle: #1e293b;
-        --border-accent: rgba(197, 168, 128, 0.35);
-        --gold-primary: #c5a880;
-        --gold-hover: #d8bc95;
-        --text-headline: #f8fafc;
-        --text-sub: #94a3b8;
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+    html, body, [class*="css"] {
+        font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        color: #0F172A;
     }
 
-    [data-testid="stVerticalBlockBorderWrapper"] {
-        border-radius: 8px !important;
-        border: 1px solid var(--border-subtle) !important;
-        background-color: var(--bg-card) !important;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    .stApp {
+        background-color: #F7F9FB;
     }
-    [data-testid="stVerticalBlockBorderWrapper"]:hover {
-        border-color: var(--border-accent) !important;
-        box-shadow: 0 4px 18px -2px rgba(0, 0, 0, 0.45) !important;
+
+    /* Clean architectural sidebar */
+    section[data-testid="stSidebar"] {
+        background-color: #FFFFFF;
+        border-right: 1px solid #E2E8F0;
     }
-    [data-testid="stMetricValue"] {
-        font-variant-numeric: tabular-nums !important;
-        font-size: 1.50rem !important;
-        font-weight: 700 !important;
-        letter-spacing: -0.02em !important;
+
+    /* Page typography hierarchy */
+    .khor-title {
+        font-family: 'IBM Plex Sans', sans-serif;
+        font-size: 1.85rem;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        color: #0F172A;
+        margin: 0 0 0.25rem 0;
+        line-height: 1.2;
     }
-    [data-testid="stMetricLabel"] {
-        font-size: 0.72rem !important;
-        text-transform: uppercase !important;
-        letter-spacing: 0.06em !important;
-        color: var(--text-sub) !important;
-        font-weight: 600 !important;
+    .khor-subtitle {
+        font-size: 0.96rem;
+        color: #475569;
+        margin: 0 0 1.0rem 0;
+        max-width: 78ch;
+        line-height: 1.55;
     }
-    .deal-verdict-card {
+    .khor-context-strip {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-left: 3px solid #1D4ED8;
+        border-radius: 6px;
+        padding: 10px 14px;
+        font-size: 0.86rem;
+        color: #334155;
+        margin-bottom: 1.15rem;
+    }
+
+    /* Crisp high-contrast metric cards with tabular monospace figures */
+    div[data-testid="stMetric"] {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
         border-radius: 8px;
-        padding: 18px 22px;
-        margin: 14px 0;
-        border: 1px solid;
+        padding: 14px 16px;
     }
-    .deal-verdict-card.undervalued {
-        background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0.03) 100%);
-        border-color: rgba(16, 185, 129, 0.45);
+    div[data-testid="stMetricLabel"] p {
+        font-size: 0.80rem !important;
+        font-weight: 600 !important;
+        color: #475569 !important;
     }
-    .deal-verdict-card.overpriced {
-        background: linear-gradient(135deg, rgba(239, 68, 68, 0.14) 0%, rgba(239, 68, 68, 0.03) 100%);
-        border-color: rgba(239, 68, 68, 0.45);
+    div[data-testid="stMetricValue"] {
+        font-family: 'IBM Plex Mono', monospace !important;
+        font-variant-numeric: tabular-nums !important;
+        font-size: 1.48rem !important;
+        font-weight: 600 !important;
+        color: #0F172A !important;
     }
-    .deal-verdict-card.fair {
-        background: linear-gradient(135deg, rgba(56, 189, 248, 0.14) 0%, rgba(56, 189, 248, 0.03) 100%);
-        border-color: rgba(56, 189, 248, 0.45);
+
+    /* Refined tab bar */
+    button[data-baseweb="tab"] {
+        font-weight: 600 !important;
+        color: #475569 !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] {
+        color: #1D4ED8 !important;
+    }
+
+    /* Clean dataframe framing */
+    div[data-testid="stDataFrame"] {
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        overflow: hidden;
     }
     </style>
-    """
+    """,
+    unsafe_allow_html=True,
 )
 
-# Initialize global user preferences once
-if "pref_currency" not in st.session_state:
-    st.session_state["pref_currency"] = "USD"
-if "pref_unit" not in st.session_state:
-    st.session_state["pref_unit"] = "Sq. Ft"
+# Sidebar brand masthead & global display controls
+with st.sidebar:
+    st.markdown(
+        """
+        <div style="padding: 2px 0 12px 0; border-bottom: 1px solid #E2E8F0; margin-bottom: 14px;">
+            <div style="font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; color: #0F172A;">
+                KHOR GLOBAL
+            </div>
+            <div style="font-size: 0.78rem; color: #475569; margin-top: 2px;">
+                5-City Real Estate AI & Quantitative Lab
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-with st.spinner("Loading KHOR GLOBAL 5-city intelligence engine..."):
-    gdf = load_global_canonical()
-    fx_meta = load_fx_rates()
+    fx_info = load_fx_rates()
+    rates = fx_info.get("rates", {})
 
-# ----------------- MULTIPAGE NAVIGATION -----------------
+    st.caption("Display currency (ECB live FX)")
+    currency_choice = st.segmented_control(
+        "Display Currency",
+        options=["USD", "AED", "SGD", "GBP", "IDR"],
+        default=st.session_state.get("display_currency", "USD"),
+        label_visibility="collapsed",
+        key="display_currency_ctrl",
+    )
+    st.session_state["display_currency"] = currency_choice or "USD"
+
+    st.caption("Area measurement unit")
+    unit_choice = st.segmented_control(
+        "Area Unit",
+        options=["sqft", "m²"],
+        default=st.session_state.get("display_unit", "sqft"),
+        label_visibility="collapsed",
+        key="display_unit_ctrl",
+    )
+    st.session_state["display_unit"] = unit_choice or "sqft"
+
+    cur = st.session_state["display_currency"]
+    if cur != "USD" and cur in rates:
+        st.caption(f"1 USD = {rates[cur]:,.2f} {cur} (ECB {fx_info.get('as_of', '')})")
+    else:
+        st.caption(f"Base currency: USD (ECB FX {fx_info.get('as_of', '')})")
+
+# Clean 6-page navigation using Material icons (zero emojis)
 pages = {
-    "Global 5-City Intelligence": [
-        st.Page("app_pages/00_global_arena.py", title="Global 5-City Market Arena", icon=":material/language:", default=True),
-        st.Page("app_pages/01_global_valuation.py", title="Global 5-City AVM & Attribution", icon=":material/auto_awesome:"),
-        st.Page("app_pages/02_global_portfolio_dss.py", title="Cross-Border Markowitz & Stress DSS", icon=":material/account_balance:"),
+    "Core Intelligence": [
+        st.Page("app_pages/01_global_overview.py", title="Global Market Arena", icon=":material/public:", default=True),
+        st.Page("app_pages/02_ai_classifier_valuation.py", title="AI Classifier & Valuation", icon=":material/psychology:"),
+        st.Page("app_pages/03_market_clustering.py", title="Market Clustering Studio", icon=":material/hub:"),
     ],
-    "Dubai Flagship Deep-Dive": [
-        st.Page("app_pages/01_spatial_overview.py", title="Dubai Spatial & HC3 Hedonic OLS", icon=":material/public:"),
-        st.Page("app_pages/02_yields_clusters.py", title="Dubai Yields & K-Means Clusters", icon=":material/monitoring:"),
-        st.Page("app_pages/03_developer_pipeline.py", title="Dubai Developer Equity & Pipeline", icon=":material/apartment:"),
-        st.Page("app_pages/04_valuation_screener.py", title="Dubai Resale/Off-Plan AVM & Screener", icon=":material/real_estate_agent:"),
-        st.Page("app_pages/05_portfolio_dss.py", title="Dubai District Markowitz & Stress", icon=":material/tune:"),
-        st.Page("app_pages/06_macro_forecasting.py", title="Dubai Macro Forecasting (Prophet)", icon=":material/trending_up:"),
-    ],
-    "Governance": [
-        st.Page("app_pages/07_data_governance.py", title="Global Data Governance & Quality Audit", icon=":material/verified_user:"),
+    "Decision Support & Research": [
+        st.Page("app_pages/04_portfolio_arbitrage_dss.py", title="Arbitrage & Portfolio DSS", icon=":material/account_balance:"),
+        st.Page("app_pages/05_city_deep_research.py", title="5-City Deep Research", icon=":material/analytics:"),
+        st.Page("app_pages/06_data_governance.py", title="Data Quality & Model Audit", icon=":material/verified_user:"),
     ],
 }
 
-pg = st.navigation(pages, position="sidebar")
-
-# ----------------- SHARED SIDEBAR CONTROLS -----------------
-with st.sidebar:
-    st.html(
-        f"""
-        <div style="padding: 2px 0 8px 0;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 20px; color: #c5a880;">❖</span>
-                <span style="font-size: 17px; font-weight: 800; letter-spacing: 0.06em; color: #f8fafc;">KHOR GLOBAL</span>
-            </div>
-            <div style="font-size: 11px; color: #c5a880; font-weight: 600; margin-top: 2px;">DXB · SGP · LON · NYC · JKT</div>
-            <div style="margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px;
-                        background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35);
-                        border-radius: 12px; font-size: 10px; color: #10b981; font-weight: 600;">
-                <span>●</span> 3 Live Gov Registries + 2 Market Hubs
-            </div>
-        </div>
-        """
-    )
-    st.divider()
-
-    st.caption("Global Display Currency (Live ECB FX)")
-    st.segmented_control(
-        "Currency",
-        ["USD", "AED", "SGD", "GBP", "IDR"],
-        key="pref_currency",
-        label_visibility="collapsed",
-        width="stretch",
-    )
-    st.caption("Area Unit")
-    st.segmented_control(
-        "Area Unit",
-        ["Sq. Ft", "m²"],
-        key="pref_unit",
-        label_visibility="collapsed",
-        width="stretch",
-    )
-
-    st.divider()
-    with st.container(border=True):
-        st.caption("Global Telemetry")
-        rates = fx_meta.get("rates", {})
-        st.markdown(
-            f"- Unified Records: **{len(gdf):,}**\n"
-            f"- Global Hubs: **5 Cities · 5 Currencies**\n"
-            f"- FX Reference ({fx_meta.get('as_of', 'live')}):\n"
-            f"  `1 USD = {rates.get('SGD', 1.30):.2f} SGD | {rates.get('GBP', 0.77):.2f} GBP | {rates.get('IDR', 16200):,.0f} IDR`"
-        )
-
-st.title(pg.title, anchor=False)
+pg = st.navigation(pages)
 pg.run()

@@ -264,3 +264,31 @@ def test_global_markowitz_portfolio_optimizer():
     assert res["min_volatility"]["volatility_pct"] <= res["max_sharpe"]["volatility_pct"] + 1e-4
     corr = res["correlation_matrix"].values
     assert np.all((corr >= -1.0001) & (corr <= 1.0001))
+
+
+# ----------------- MULTI-CITY ECONOMETRICS (SGP, LON, NYC) -----------------
+def test_multi_city_hedonic_ols_engines():
+    rng = np.random.default_rng(99)
+    n = 200
+    # Singapore lease decay test
+    df_sgp = pd.DataFrame({
+        "price_usd": np.exp(7.0 + 0.9 * np.log(rng.uniform(600, 1400, n)) - 0.015 * (2026 - rng.integers(1975, 2022, n)) + rng.normal(0, 0.08, n)),
+        "area_sqft": rng.uniform(600, 1400, n),
+        "year_built": rng.integers(1975, 2022, n),
+        "bedrooms": rng.integers(2, 5, n),
+        "district": rng.choice(["Woodlands", "Tampines", "Bishan"], n),
+    })
+    hed_s = core.run_singapore_lease_decay_ols(df_sgp)
+    assert hed_s["n_obs"] == n
+    assert "age_decay_pct_per_year" in hed_s
+
+    # London stratified OLS test
+    df_lon = pd.DataFrame({
+        "price_usd": np.exp(13.0 + 0.35 * (rng.choice([0, 1], n)) + rng.normal(0, 0.2, n)),
+        "tenure": rng.choice(["Freehold", "Leasehold"], n),
+        "property_type": rng.choice(["Apartment / Flat", "Villa / House", "Townhouse / Terraced"], n),
+        "district": rng.choice(["Croydon", "Westminster", "Camden"], n),
+    })
+    hed_l = core.run_london_stratified_ols(df_lon)
+    assert "pure_freehold_premium_pct" in hed_l
+    assert hed_l["n_obs"] == n

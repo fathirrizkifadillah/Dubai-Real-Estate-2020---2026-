@@ -15,11 +15,8 @@ README.md
 LICENSE
 docs/
 scratch/
-plots/*
-!plots/classification_confusion_matrix.png
-!plots/classification_roc_curves.png
-!plots/classification_time_series_cv.png
-!plots/classification_feature_importance.png
+plots/global_eda/
+plots/cities/
 .vscode/
 .idea/
 .env

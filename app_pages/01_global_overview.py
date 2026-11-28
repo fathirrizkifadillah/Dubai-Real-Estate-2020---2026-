@@ -1,0 +1,201 @@
+"""Page 1: Global Market Arena — 5-City Cross-Border Overview (DXB, SGP, LON, NYC, JKT)."""
+
+from __future__ import annotations
+import numpy as np
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+import streamlit as st
+
+from utils.ui_helpers import (
+    CITY_COLORS,
+    fmt_money,
+    fmt_rate,
+    get_display_prefs,
+    load_global_canonical,
+    load_global_monthly_index,
+    load_metrics_ledger,
+    load_sg_rental_yields,
+    render_csv_download,
+    render_page_header,
+    style_plotly,
+)
+
+prefs = get_display_prefs()
+gdf = load_global_canonical()
+monthly = load_global_monthly_index()
+sg_yields = load_sg_rental_yields()
+metrics = load_metrics_ledger()
+
+render_page_header(
+    title="Global Market Arena",
+    subtitle="Cross-border residential intelligence comparing official government deeds and open market listings across Dubai, Singapore, London, New York City, and Jakarta.",
+    context_note=(
+        f"Displaying figures in <b>{prefs['currency']}</b> per <b>{prefs['unit']}</b> "
+        f"(ECB FX snapshot {prefs['fx_as_of']}). Official deed registries (Singapore, NYC, London) "
+        "reflect settled transactions; Dubai and Jakarta reflect open asking listings."
+    ),
+)
+
+# Headline KPI row (5 metrics max per KPI design discipline)
+g_avm = metrics.get("global_5city_avm", {})
+g_clf = metrics.get("global_deal_classifier", {})
+g_cl = metrics.get("global_district_clustering", {})
+
+k1, k2, k3, k4, k5 = st.columns(5)
+k1.metric("Canonical Records", f"{len(gdf):,}", "5 global hubs")
+k2.metric("Districts Mapped", f"{gdf['district'].nunique():,}", f"{g_cl.get('n_districts', 124)} clustered")
+k3.metric("Global Deal Classifier", f"{g_clf.get('accuracy', 0.927)*100:.1f}%", f"Macro F1 {g_clf.get('macro_f1', 0.924)*100:.1f}%")
+k4.metric("Global 5-City AVM", f"{g_avm.get('mdape', 0.129)*100:.1f}%", "Median Abs. Error")
+k5.metric("Official Deed Hubs", "3 of 5", "SGP, NYC, LON live")
+
+st.divider()
+
+# Interactive 5-City World Map & Price Distribution
+@st.fragment
+def _render_city_arena() -> None:
+    all_codes = ["NYC", "DXB", "LON", "SGP", "JKT"]
+    selected = st.multiselect(
+        "Filter market hubs",
+        options=all_codes,
+        default=all_codes,
+        key="arena_hub_filter",
+    )
+    if not selected:
+        st.info("Select at least one market hub to display comparisons.")
+        return
+
+    sub = gdf[gdf["city_code"].isin(selected)].copy()
+    sub["price_disp"] = sub["price_usd"] * prefs["fx_mult"]
+    sub["psf_disp"] = sub["price_per_sqft_usd"] * prefs["rate_mult"]
+
+    col_map, col_box = st.columns([1.25, 1.0])
+
+    with col_map:
+        st.subheader("Global hub footprint and median pricing")
+        hub_geo = (
+            sub.groupby(["city_code", "city", "country", "source_type"], as_index=False)
+            .agg(
+                lat=("lat", "median"),
+                lon=("lon", "median"),
+                median_usd=("price_usd", "median"),
+                median_psf=("price_per_sqft_usd", "median"),
+                records=("record_id", "count"),
+                districts=("district", "nunique"),
+            )
+        )
+        hub_geo["Median Display"] = hub_geo["median_usd"].apply(lambda v: fmt_money(v, prefs, compact=True))
+        fig_map = px.scatter_map(
+            hub_geo,
+            lat="lat",
+            lon="lon",
+            color="city_code",
+            size="records",
+            size_max=28,
+            hover_name="city",
+            hover_data={"Median Display": True, "districts": True, "source_type": True, "lat": False, "lon": False, "records": ":,"},
+            color_discrete_map=CITY_COLORS,
+            map_style="carto-positron",
+            zoom=1.15,
+            center={"lat": 24.0, "lon": 42.0},
+        )
+        fig_map.update_layout(margin=dict(l=0, r=0, t=10, b=0), height=390, showlegend=False)
+        st.plotly_chart(fig_map, width="stretch")
+
+    with col_box:
+        st.subheader(f"Price distribution ({prefs['currency']}, log scale)")
+        q01 = sub.groupby("city_code")["price_disp"].transform(lambda s: s.quantile(0.01))
+        q99 = sub.groupby("city_code")["price_disp"].transform(lambda s: s.quantile(0.99))
+        trimmed = sub[(sub["price_disp"] >= q01) & (sub["price_disp"] <= q99)]
+        fig_box = px.box(
+            trimmed,
+            x="city_code",
+            y="price_disp",
+            color="city_code",
+            category_orders={"city_code": [c for c in all_codes if c in selected]},
+            color_discrete_map=CITY_COLORS,
+            log_y=True,
+            points=False,
+        )
+        fig_box.update_layout(showlegend=False, xaxis_title="Hub", yaxis_title=f"Price ({prefs['currency']})")
+        st.plotly_chart(style_plotly(fig_box, height=390), width="stretch")
+
+
+_render_city_arena()
+
+st.divider()
+
+# Row 2: Price/Area Parity & Monthly USD Momentum
+c_left, c_right = st.columns([1.0, 1.25])
+
+with c_left:
+    st.subheader(f"Median price per {prefs['unit']}")
+    psf_agg = (
+        gdf.dropna(subset=["price_per_sqft_usd"])
+        .groupby(["city_code", "city"], as_index=False)["price_per_sqft_usd"]
+        .median()
+        .sort_values("price_per_sqft_usd", ascending=True)
+    )
+    psf_agg["rate_disp"] = psf_agg["price_per_sqft_usd"] * prefs["rate_mult"]
+    psf_agg["label"] = psf_agg["price_per_sqft_usd"].apply(lambda v: fmt_rate(v, prefs))
+
+    fig_psf = px.bar(
+        psf_agg,
+        x="rate_disp",
+        y="city",
+        orientation="h",
+        color="city_code",
+        text="label",
+        color_discrete_map=CITY_COLORS,
+    )
+    fig_psf.update_traces(textposition="outside")
+    fig_psf.update_layout(showlegend=False, xaxis_title=prefs["rate_label"], yaxis_title="")
+    fig_psf.update_xaxes(range=[0, psf_agg["rate_disp"].max() * 1.28])
+    st.plotly_chart(style_plotly(fig_psf, height=350), width="stretch")
+    st.caption("London (UK HM Land Registry) omits floor area in public deeds and is excluded rather than imputed.")
+
+with c_right:
+    st.subheader("Normalized monthly USD price momentum (Base = 100)")
+    m_sub = monthly[monthly["date"] >= "2023-01-01"].sort_values(["city_code", "date"]).copy()
+    fig_mom = go.Figure()
+    for code, grp in m_sub.groupby("city_code"):
+        if len(grp) < 4:
+            continue
+        base = grp["median_metric_usd"].iloc[0]
+        fig_mom.add_trace(
+            go.Scatter(
+                x=grp["date"],
+                y=(grp["median_metric_usd"] / base) * 100.0,
+                mode="lines+markers" if len(grp) <= 12 else "lines",
+                name=f"{code} ({len(grp)} mos)",
+                line=dict(color=CITY_COLORS.get(code, "#334155"), width=2.4),
+            )
+        )
+    fig_mom.add_hline(y=100, line_dash="dot", line_color="#94A3B8")
+    fig_mom.update_layout(xaxis_title="Date", yaxis_title="Normalized USD Index (Start = 100)")
+    st.plotly_chart(style_plotly(fig_mom, height=350, legend_top=True), width="stretch")
+    st.caption("Jakarta is a cross-sectional snapshot and is excluded from monthly time-series momentum.")
+
+# Row 3: Provenance & Summary Ledger
+st.subheader("Cross-border market provenance and summary table")
+summary_df = (
+    gdf.groupby(["city_code", "city", "country", "source_type"], as_index=False)
+    .agg(
+        Records=("record_id", "count"),
+        Districts=("district", "nunique"),
+        Median_USD=("price_usd", "median"),
+        Median_PSF=("price_per_sqft_usd", "median"),
+        Freehold_Pct=("tenure", lambda s: round((s == "Freehold").mean() * 100.0, 1)),
+    )
+    .sort_values("Median_USD", ascending=False)
+    .reset_index(drop=True)
+)
+summary_df[f"Median ({prefs['currency']})"] = summary_df["Median_USD"].apply(lambda v: fmt_money(v, prefs))
+summary_df[f"Median ({prefs['rate_label']})"] = summary_df["Median_PSF"].apply(lambda v: fmt_rate(v, prefs))
+show_cols = ["city_code", "city", "country", "Records", "Districts", f"Median ({prefs['currency']})", f"Median ({prefs['rate_label']})", "Freehold_Pct", "source_type"]
+st.dataframe(
+    summary_df[show_cols].rename(columns={"city_code": "Code", "city": "City", "country": "Country", "Freehold_Pct": "Freehold (%)", "source_type": "Data Provenance"}),
+    width="stretch",
+    hide_index=True,
+)
+render_csv_download(summary_df, "khor_global_market_summary.csv", "Export 5-city summary CSV")

@@ -1,144 +1,137 @@
-# KHOR GLOBAL — Cross-Border Real Estate Intelligence & Quantitative Decision Platform (2020–2026)
+# KHOR GLOBAL — Cross-Border Real Estate Intelligence & Machine Learning Platform (2020–2026)
 
-[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-Multipage_App-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![CI Status](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-1D4ED8?logo=python&logoColor=white)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-6--Page_Editorial_UI-0F766E?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![CI](https://img.shields.io/badge/CI-GitHub_Actions-0F172A?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-475569.svg)](LICENSE)
 
-**KHOR GLOBAL** adalah platform analitik properti lintas negara dan *Decision Support System* (DSS) yang membandingkan **5 pasar properti global** dalam satu skema kanonik berbasis USD (konversi kurs *live* ECB) serta menyediakan *deep-dive* ekonometrika & risiko mendalam untuk pasar Dubai:
+**KHOR GLOBAL** adalah platform sistem cerdas properti lintas negara berbasis **Python** yang memadukan **Supervised Learning (Multi-City Deal Classification & Quantile Valuation AVM)**, **Unsupervised Learning (Global Micro-Market Clustering)**, **ekonometrika spasial per kota**, serta **Decision Support System (DSS)** finansial di **5 pasar properti dunia**:
 
-> **Dubai (`DXB`)** · **Singapore (`SGP`)** · **London (`LON`)** · **New York City (`NYC`)** · **Jakarta / Jabodetabek (`JKT`)**
+> **Dubai (`DXB`)** · **Jakarta / Jabodetabek (`JKT`)** · **Singapore (`SGP`)** · **London (`LON`)** · **New York City (`NYC`)**
 
-Platform ini menggabungkan **pipeline ETL multi-sumber** (3 registri akta pemerintah resmi + 2 pasar *listing* terbuka), **Automated Valuation Model (AVM) terpadu 5 kota** dengan interval ketidakpastian `Q10`–`Q90`, **simulator arbitrase pajak lintas yurisdiksi (`Foreign Investor` vs. `Local Resident`)**, **optimasi portofolio Markowitz (`SLSQP`) berbasis kovarians empiris**, serta aplikasi **Streamlit 10 halaman** yang telah diuji otomatis dengan `pytest` dan headless `AppTest`.
+Seluruh data dinormalisasi ke USD menggunakan kurs *live* Bank Sentral Eropa (ECB), divalidasi dengan kontrak kualitas data otomatis, dianalisis mendalam melalui **notebook riset 10 chapter** ([main.ipynb](main.ipynb)), dan disajikan lewat **aplikasi web Streamlit 6 halaman** dengan desain *Editorial Light Architectural Blueprint* serta pengujian otomatis (`pytest` + headless `AppTest`).
 
 ---
 
-## Ringkasan Cepat untuk Recruiter & Pembaca Teknis
+## Ringkasan Cepat (Arsitektur & Hasil Terverifikasi)
 
-| Dimensi | Implementasi Terverifikasi di Repositori |
+| Pilar Sistem | Implementasi & Metrik Terverifikasi (`models/metrics.json`) |
 | :--- | :--- |
-| **Cakupan Data Global** | **62.833 catatan terstandardisasi** di 5 kota (`data/global_canonical.csv.gz`) + **93.439 catatan relasional** khusus *deep-dive* Dubai (`5 tabel`). |
-| **Integrasi Sumber *Live*** | API Resmi Pemerintah: **Singapore `data.gov.sg`** (Resale + Rental), **NYC Open Data DOF**, **UK HM Land Registry Price Paid**, dan **ECB Live FX** (`api.frankfurter.app`). |
-| **Machine Learning** | Unified 5-City AVM (`HistGradientBoostingRegressor` + `Q10`/`Q90`), Dubai Secondary & Off-Plan AVM, Leakage-Free Deal Classifier, K-Means Zone Clustering. |
-| **Kuantitatif & Ekonometrika** | Global Markowitz Mean-Variance Optimizer (`scipy.optimize` SLSQP), `HC3`-Robust Hedonic OLS (Breusch-Pagan & VIF), Global Moran's *I*, 2D DSCR Stress Testing. |
-| **Rekayasa & Kualitas** | Validasi kontrak data otomatis (`data_validation.py`), `models/metrics.json` sebagai *single source of truth*, 10 halaman Streamlit multipage, Docker multi-stage non-root, GitHub Actions CI. |
+| **Multi-Source Live ETL** | **62.833 catatan kanonik 5 kota** (3 registri akta pemerintah resmi *live*: `data.gov.sg`, `NYC Open Data DOF`, `UK HM Land Registry` + 2 pasar *listing* terbuka: `Dubai`, `Jabodetabek`) + **93.439 baris relasional Dubai** & **3.553 × 27 fitur mentah Jabodetabek**. |
+| **Supervised Classification** | **Global 5-City Deal Classifier** (`Undervalued` / `Fair Value` / `Overpriced`, bebas *leakage*): `HistGradientBoosting` mencapai **Acc `92.68%` · Macro F1 `92.36%` · ROC-AUC `0.988`** (mengungguli `RandomForest 89.24%`, `LogisticRegression 76.22%`, & `StratifiedDummy 40.47%`). Plus Dubai Walk-Forward Classifier (**Acc `90.90%` · AUC `0.972`**). |
+| **Unsupervised Clustering** | **Global 5-City Micro-Market Clustering** (**125 distrik lintas 5 kota**, `k = 4` terverifikasi *Elbow & Silhouette sweep `k=2..8`*): `K-Means` (**Silhouette `0.334` · DBI `1.189` · CH `43.4`**) mengungguli `Agglomerative Ward` (`0.309`) & `GMM` (`0.315`). Plus klasterisasi **52 zona Dubai** (`Silhouette 0.346`). |
+| **Valuation AVM (`Q10–Q90`)** | **Global 5-City Unified AVM** (`TargetEncoder + HistGBR`): **R² `0.624` · MdAPE `12.9%` · Q10–Q90 Coverage `77.8%`** (vs City-Median Dummy `R² 0.024`), dengan atribusi fitur lokal aditif (*2-path Shapley*). |
+| **Deep Research 5 Kota** | **HC3 Hedonic OLS & Global Moran's *I*** terpisah untuk masing-masing kota: `DXB` (`R² 0.871`), `JKT` (`R² 0.880`, tanah vs bangunan), `SGP` (`R² 0.883`, *99-yr lease decay* `-1.22%/thn`), `LON` (`R² 0.488`, *Simpson's Paradox* & premi murni Freehold `+52.5%`), dan `NYC` (`R² 0.469`, stok 200 tahun `1824–2025`). |
+| **Quantitative DSS & Engineering** | Arbitrase pajak 5 negara (*Foreign Investor* vs *Local Resident*), Markowitz Efficient Frontier (`SLSQP`), 2D DSCR Stress Matrix, paket modular `core/`, CLI 1 perintah `manage.py`, Docker non-root, dan **20/20 test lulus**. |
 
 ---
 
-## 1. Sumber Data, Provenance & Keterbatasan Struktural
+## 1. Sumber Data Kredibel & Keterbatasan Struktural
 
-Seluruh data dinormalisasi ke USD menggunakan snapshot kurs ECB (`2026-11-26`: `AED=3.6725`, `SGD=1.2905`, `GBP=0.76314`, `IDR=18,394` di [data/fx_rates.json](data/fx_rates.json)). Proyek ini membedakan secara tegas antara **akta transaksi resmi pemerintah** dan **harga penawaran (*asking listings*)**:
+Seluruh catatan distandardisasi ke USD memakai snapshot kurs ECB (`2026-11-26`: `AED=3.6725`, `SGD=1.2905`, `GBP=0.76314`, `IDR=18,394` di [data/fx_rates.json](data/fx_rates.json)). Rincian skema lengkap tersedia di [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md).
 
-| Hub | Kode | Baris Kanonik | Distrik | Median Harga (USD) | Median USD/sqft | Jenis Sumber (*Provenance*) | Sumber Data |
+| Hub | Kode | Baris | Distrik | Median (USD) | Median USD/sqft | Kategori Provenance | Sumber Resmi |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
 | **New York City** | `NYC` | 14.306 | 5 | `$988,000` | `$540` | **Official Government Deed (Live API)** | NYC Open Data — DOF Rolling Sales (`usep-8jbt`) |
-| **Dubai** | `DXB` | 15.000 *(+93.4k deep-dive)* | 52 | `$737,000` | `$392` | **Open Market Listings & Panels** | Kaggle: `sergionefedov/dubai-real-estate-sales-and-rentals-20202026` |
+| **Dubai** | `DXB` | 15.000 *(+93.4k)* | 52 | `$737,000` | `$392` | **Open Market Listings & Panels** | Kaggle: `sergionefedov/dubai-real-estate-sales-and-rentals-20202026` |
 | **London** | `LON` | 15.000 | 33 | `$655,188` | *N/A* | **Official Government Deed (Registry CSV)** | UK HM Land Registry — Price Paid Data (Greater London) |
-| **Singapore** | `SGP` | 15.000 | 26 | `$494,382` | `$466` | **Official Government Deed (Live API)** | Singapore `data.gov.sg` — HDB Resale & Rental APIs |
-| **Jakarta (Jabodetabek)** | `JKT` | 3.527 | 9 | `$81,548` | `$72` | **Open Market Asking Listings** | Kaggle: `nafisbarizki/daftar-harga-rumah-jabodetabek` (Rumah123) |
+| **Singapore** | `SGP` | 15.000 | 26 | `$494,382` | `$466` | **Official Government Deed (Live API)** | Singapore `data.gov.sg` — HDB Resale & 25-Town Rental APIs |
+| **Jakarta (Jabodetabek)** | `JKT` | 3.527 *(3.553 raw)* | 9 | `$81,548` | `$72` | **Open Market Asking Listings** | Kaggle: `nafisbarizki/daftar-harga-rumah-jabodetabek` (Rumah123) |
 
-### Transparansi Keterbatasan Skema Lintas Negara
-- **London (`LON`):** UK HM Land Registry Price Paid Data **tidak menyertakan luas lantai (`area_sqft`)** dan jumlah kamar tidur. Nilai ini dipertahankan sebagai `NaN` (tidak diimputasi paksa) dan ditangani secara native oleh percabangan `HistGradientBoostingRegressor`.
-- **New York City (`NYC`):** NYC DOF Rolling Sales tidak mencatat jumlah kamar tidur (`bedrooms = NaN`) dan mencakup jendela bergulir 9–12 bulan terakhir.
-- **Jakarta (`JKT`):** Dataset Rumah123 Jabodetabek bersifat *cross-sectional snapshot* tanpa tanggal transaksi (`date = NaT`), sehingga disertakan dalam Global AVM, Arbitrase Pajak, dan Peta Spasial, namun dikecualikan dari kovarians deret waktu bulanan Markowitz (yang menggunakan 4 kota bertanggal: `DXB`, `SGP`, `LON`, `NYC`).
-- **Dubai (`DXB`):** Nama zona historis seperti `Mohammed Bin Rashid` dan `MBR City` berdampingan pada sumber mentah; auditor kualitas data (`data_validation.py`) mendeteksi dan menandainya (`WARN`) tanpa memutasi data mentah secara diam-diam.
+> **Transparansi Skema:** UK HM Land Registry (`LON`) tidak menyediakan luas lantai (`area_sqft = NaN`) sehingga ditangani secara native oleh `HistGradientBoosting`; NYC DOF (`NYC`) tidak mencatat jumlah kamar tidur (`bedrooms = NaN`); dataset Jakarta (`JKT`) bersifat *cross-sectional* (`date = NaT`) sehingga dikecualikan dari kovarians deret waktu bulanan Markowitz.
 
 ---
 
-## 2. Temuan Terverifikasi & Skor Model
+## 2. Temuan Kunci EDA Gabungan & Riset Mendalam Per 5 Kota
 
-Seluruh angka di bawah bersumber langsung dari [models/metrics.json](models/metrics.json) (dihasilkan oleh [train_models.py](train_models.py)) dan notebook tereksekusi [main.ipynb](main.ipynb).
+Seluruh angka di bawah diverifikasi dari eksekusi 10 chapter di [main.ipynb](main.ipynb) (`15/15` sel kode, `0` error):
 
-### A. Unified Global 5-City AVM (Holdout $n = 12{,}565$)
-Satu model `HistGradientBoostingRegressor` (target `log1p(price_usd)`) dibandingkan terhadap *baseline* **City-Median Dummy** (`R² = 0.024`, `MdAPE = 34.8%`):
+### A. Riset Mendalam Ekonometrika & Spasial Per Kota (`core/econometrics.py`)
 
-| Cakupan Evaluasi | Holdout `n` | `R²` | `MAE (USD)` | `MAPE` | `MdAPE` | `PE20` *(±20%)* | `Q10–Q90 Cov.` | Catatan Struktural |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Global 5-City Aggregate** | **12.565** | **0.622** | **`$251,043`** | **22.7%** | **13.0%** | **65.4%** | **77.7%** | Melampaui City-Median Dummy (`R² = 0.024`) |
-| Dubai (`DXB`) | 3.000 | **0.940** | `$170,957` | 14.5% | 11.6% | 74.1% | 74.8% | Fitur luas, kamar, koordinat lengkap |
-| Singapore (`SGP`) | 3.000 | **0.903** | `$39,107` | 7.0% | 5.5% | 96.1% | 74.3% | Akta HDB resmi sangat terstandardisasi |
-| Jakarta (`JKT`) | 703 | **0.719** | `$55,963` | 26.9% | 16.6% | 55.9% | 79.4% | Dispersi tinggi antara perumahan & klaster premium |
-| New York City (`NYC`) | 2.862 | **0.431** | `$574,466` | 37.5% | 21.3% | 47.7% | 79.7% | Heterogenitas tinggi & `bedrooms` kosong di DOF |
-| London (`LON`) | 3.000 | **0.311** | `$280,231` | 31.5% | 22.6% | 45.2% | 81.7% | **Tanpa `area_sqft`** di UK HM Land Registry PPD |
-
-### B. Model & Diagnostik *Deep-Dive* Dubai Flagship
-
-| Komponen / Model | Split / Konfigurasi | Metrik Utama | Perbandingan Baseline & Kejujuran Evaluasi |
+| Kota | Model `HC3` Hedonic OLS | Global Moran's *I* | Temuan Utama Terverifikasi |
 | :--- | :--- | :--- | :--- |
-| **Secondary AVM (HistGBR)** | Temporal split (cutoff `2025-01-31`, test `9.928`) | `R² = 0.829` · `MAPE = 22.0%` · `MAE = $298,633` | Mengungguli Ridge (`MAPE = 24.5%`) & Dummy Median (`R² = -0.196`) |
-| **Off-Plan AVM (Random Forest)** | Temporal split (cutoff `2025-04-06`, test `2.400`) | `R² = 0.851` · `MAPE = 16.6%` · `PE20 = 65.8%` | `MAPE` lebih rendah dibanding Ridge (`20.5%`) |
-| **Deal Screener Classifier** | Temporal split, **tanpa fitur *leakage* harga pasar** | `Acc = 90.90%` · `Macro F1 = 78.26%` · `AUC = 0.972` | Mengungguli Stratified Dummy (`Acc = 34.3%`, `F1 = 25.5%`); diverifikasi responsif terhadap perubahan harga |
-| **Hedonic OLS (`HC3` Robust)** | Sampel `10.000`, `reference_view = "community"` | `R² = 0.871` · `F = 4,185` · `Max VIF = 17.2` | Breusch-Pagan `p = 9.13e-105` → standar error `HC3` wajib dipakai |
-| **Spatial Autocorrelation** | 52 zona Dubai, 999 permutasi | Global Moran's *I* = `0.1584` (`z = 7.01`, `p = 0.001`) | Mengonfirmasi pengelompokan spasial harga yang signifikan secara statistik |
-| **Zone Clustering (K-Means)** | 52 zona, `k = 4` | Silhouette = `0.346` · Davies-Bouldin = `0.997` | Pemetaan 4 klaster strategis pasar (Yield vs. Prime Capital) |
-| **Macro Prophet CV (365 hari)** | Expanding CV (`initial=1095d`, `horizon=365d`) | `MAPE = 6.89%` · `RMSE = $41.5/sqft` | **Naive Persistence lebih akurat (`MAPE = 3.77%`)** — proyeksi Prophet disajikan murni sebagai skenario ilustratif, bukan prediksi terjamin |
+| **Dubai (`DXB`)** | `R² = 0.871` (`n = 10.000`, ref `community`) | `I = 0.1584` (`z = 7.01`, `p = 0.001`) | Premi *sea view* & *freehold* tinggi; harga naik searah suku bunga CBUAE (*Spearman* `ρ = +0.869`); sewa *short-term* vs *yearly* tidak berbeda signifikan secara agregat (`p = 0.544`). |
+| **Jakarta (`JKT`)** | `R² = 0.880` (`n = 3.503`, ref `Bekasi`) | `I = 0.0847` (`z = 2.99`, `p = 0.013`, 90 kec.) | Elastisitas **luas tanah (`β = 0.596`)** melampaui **luas bangunan (`β = 0.545`)**; premi lokasi terkontrol tertinggi di Jakarta Pusat (`+145.2%`), Jakarta Utara (`+128.1%`), & Jakarta Selatan (`+90.8%`). |
+| **Singapore (`SGP`)** | `R² = 0.883` (`n = 15.000`, ref `Woodlands`) | `I = 0.0792` (`z = 3.48`, `p = 0.007`, 26 towns) | **Kurva *99-Year Lease Decay* terkontrol = `-1.22%` per tahun usia flat** (`p < 1e-300`); median *empirical gross yield* 25 HDB towns **`5.99%`** (`4.10%` Bukit Timah – `7.76%` Jurong West). |
+| **London (`LON`)** | `R² = 0.488` (`n = 15.000`, 33 Borough FE) | `I = 0.0862` (`z = 3.98`, `p = 0.004`, 33 boros) | **Audit *Simpson's Paradox***: 99.1% flat adalah *Leasehold* & 97.8% rumah *Freehold*, namun setelah dikontrol tipe bangunan & borough, premi murni *Freehold* tetap **`+52.5%`** (`p = 4.22e-42`). |
+| **New York (`NYC`)** | `R² = 0.469` (`n = 14.286`, ref `Staten Isl.`) | 5 Borough FE (`p < 1e-18`) | Premi Manhattan **`+183.7%`** & Brooklyn **`+44.1%`**; properti *Pre-War (`<1940`)* mencatat premi **`+2.7%`** (`p = 0.002`); premi agregat Kondo berbalik `-21.3%` setelah dikontrol borough (*Simpson's Paradox*). |
 
 ---
 
-## 3. Cuplikan Visualisasi Riset (`main.ipynb`)
+## 3. Skor Machine Learning (Classification, Clustering & Valuation)
 
-Seluruh grafik berikut dihasilkan langsung saat menjalankan [main.ipynb](main.ipynb) dari sel pertama hingga terakhir tanpa error:
+Seluruh metrik bersumber dari [models/metrics.json](models/metrics.json) (dihasilkan oleh [train_models.py](train_models.py)):
 
-| Benchmark Harga & USD/sqft 5 Kota | Arbitrase Pajak: *Foreign Investor* vs. *Local Resident* |
+### A. Supervised Classification — Global 5-City Deal Classifier (`n = 12.565` Holdout)
+| Algoritma | Holdout Accuracy | Macro F1 | Macro ROC-AUC | Catatan |
+| :--- | :---: | :---: | :---: | :--- |
+| **`HistGradientBoostingClassifier` (Primary)** | **`92.68%`** | **`92.36%`** | **`0.988`** | Native NaN handling; responsif penuh terhadap perubahan harga |
+| `RandomForestClassifier` | `89.24%` | `88.73%` | `0.976` | Median imputation + ordinal encoding |
+| `LogisticRegression` | `76.22%` | `76.12%` | `0.920` | Baseline linear terstandardisasi |
+| `StratifiedDummy` (Baseline) | `40.47%` | `32.97%` | `0.497` | Pembanding acak berstrata |
+
+### B. Unsupervised Clustering — Global 5-City Micro-Market Clustering (`125` Distrik, `k = 4`)
+| Algoritma (`k = 4`) | Silhouette Score (↑) | Davies-Bouldin Index (↓) | Calinski-Harabasz (↑) |
+| :--- | :---: | :---: | :---: |
+| **`K-Means` (Primary)** | **`0.334`** | **`1.189`** | **`43.4`** |
+| `Gaussian Mixture (GMM)` | `0.315` | `1.360` | `38.0` |
+| `Agglomerative (Ward)` | `0.309` | `1.256` | `39.6` |
+
+### C. Global 5-City Unified AVM (`TargetEncoder + HistGBR`, `n = 12.565` Holdout)
+| Cakupan | Holdout `n` | `R²` | `MAE (USD)` | `MAPE` | `MdAPE` | `PE20` *(±20%)* | `Q10–Q90 Cov.` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Global 5-City Aggregate** | **12.565** | **0.624** | **`$250,350`** | **22.7%** | **12.9%** | **65.4%** | **77.8%** |
+| Dubai (`DXB`) | 3.000 | **0.941** | `$169,289` | 14.5% | 11.7% | 74.3% | 74.2% |
+| Singapore (`SGP`) | 3.000 | **0.903** | `$38,944` | 7.0% | 5.6% | 96.1% | 75.5% |
+| Jakarta (`JKT`) | 703 | **0.674** | `$57,802` | 27.6% | 17.1% | 54.8% | 79.1% |
+| New York City (`NYC`) | 2.862 | **0.431** | `$574,117` | 37.5% | 21.0% | 47.6% | 79.7% |
+| London (`LON`) *(tanpa `area_sqft`)* | 3.000 | **0.322** | `$279,301` | 31.4% | 22.6% | 44.7% | 81.9% |
+
+*(Baseline City-Median Dummy: `R² = 0.024`, `MdAPE = 34.8%`. Untuk Dubai macro time-series CV 365 hari, Naive Persistence `MAPE = 3.77%` mengungguli Prophet `MAPE = 6.89%` sehingga proyeksi Prophet disajikan murni sebagai skenario ilustratif.)*
+
+---
+
+## 4. Galeri Visualisasi (Terorganisir di `plots/`)
+
+Seluruh **36 grafik** tersimpan rapi ke dalam `plots/global_eda/`, `plots/cities/{dubai,jakarta,singapore,london,nyc}/`, dan `plots/models/`:
+
+| Combined 5-City EDA (`global_eda/`) | Global 5-City Classification (`models/`) |
 | :---: | :---: |
-| ![5-City Price Benchmark](plots/global_5city_price_benchmark.png) | ![Cross-Border Tax Arbitrage](plots/global_tax_arbitrage.png) |
-| **Cross-Border Markowitz Frontier & Korelasi** | **Perbandingan Akurasi Global AVM per Kota** |
-| ![Global Markowitz Frontier](plots/global_markowitz_frontier.png) | ![Global AVM Benchmarks](plots/global_avm_benchmarks.png) |
+| ![Distributions & ECDF](plots/global_eda/03_distributions_ecdf_outliers.png) | ![Global Classifier Comparison](plots/models/global_classifier_comparison.png) |
+| **Global 125-District Clustering (`models/`)** | **Cross-Border Tax Arbitrage (`models/`)** |
+| ![Global Clustering PCA](plots/models/global_clustering_pca.png) | ![Cross-Border Tax Arbitrage](plots/models/global_tax_arbitrage.png) |
+| **Jakarta: Tanah vs. Bangunan `HC3` OLS (`cities/jakarta/`)** | **Singapore: Harga vs. Official Yield (`cities/singapore/`)** |
+| ![Jakarta Hedonic OLS](plots/cities/jakarta/02_land_vs_building_hedonic_ols.png) | ![Singapore Quadrant](plots/cities/singapore/01_price_vs_yield_quadrant.png) |
+| **London: Audit *Simpson's Paradox* (`cities/london/`)** | **NYC: Vintage 200 Tahun & Inversi (`cities/nyc/`)** |
+| ![London Simpsons Paradox](plots/cities/london/02_simpsons_paradox_freehold.png) | ![NYC Vintage Inversion](plots/cities/nyc/02_200yr_vintage_and_inversion.png) |
 
 ---
 
-## 4. Arsitektur Aplikasi Streamlit (10 Halaman Multipage)
-
-Aplikasi dibangun dengan Streamlit modern (`st.navigation`, `st.Page`, `@st.cache_data`, `@st.cache_resource`, `st.segmented_control`, dan pemilih 5 mata uang *live*: `USD`, `AED`, `SGD`, `GBP`, `IDR`):
-
-1. **Global 5-City Intelligence**
-   - `app_pages/00_global_arena.py` — Peta & KPI lintas 5 kota, tabel provenance, distribusi harga/sqft, dan *empirical yield* 25 kota HDB Singapura.
-   - `app_pages/01_global_valuation.py` — Kalkulator Valuasi Global 5-Kota dengan pita ketidakpastian `Q10`–`Q90`, *waterfall* atribusi fitur lokal aditif, dan *deal screening*.
-   - `app_pages/02_global_portfolio_dss.py` — Simulator Arbitrase Pajak (`Foreign Investor` vs. `Local Resident`), Global Markowitz Efficient Frontier (`SLSQP`), dan matriks korelasi lintas negara.
-2. **Dubai Flagship Deep-Dive**
-   - `app_pages/01_spatial_overview.py` — Peta spasial interaktif, Global Moran's *I*, dan elastisitas Hedonic OLS (`HC3`).
-   - `app_pages/02_yields_clusters.py` — Analisis *rental yield*, klasterisasi K-Means 52 zona, dan perbandingan sewa *short-term* vs. *yearly*.
-   - `app_pages/03_developer_pipeline.py` — Analisis *off-plan pipeline*, jadwal serah terima, dan premi pengembang berbasis regresi hedonik.
-   - `app_pages/04_valuation_screener.py` — Valuasi Secondary & Off-Plan Dubai, atribusi fitur lokal, serta *deal screener* responsif harga.
-   - `app_pages/05_portfolio_dss.py` — Optimasi Markowitz antar-zona Dubai, simulator *Buy-to-Let*, heatmap 2D DSCR *stress testing*, dan indikator indikatif Golden Visa (`AED 2M`).
-   - `app_pages/06_macro_forecasting.py` — Dinamika suku bunga CBUAE dan proyeksi tren makro Prophet dengan pengungkapan *baseline* Naive Persistence.
-3. **Governance & Audit**
-   - `app_pages/07_data_governance.py` — *Scorecard* kontrak kualitas data 5 kota + 5 tabel Dubai, kurs ECB *live*, dan audit *metrics ledger*.
-
----
-
-## 5. Cara Menjalankan Proyek (Reproduksi Penuh)
+## 5. Cara Menjalankan Proyek (1 Perintah via `manage.py`)
 
 ```bash
 # 1. Clone repositori & masuk ke direktori proyek
 git clone https://github.com/fathirrizkifadillah/Dubai-Real-Estate-2020---2026-.git
 cd Dubai-Real-Estate-2020---2026-
 
-# 2. Buat virtual environment & install dependensi
+# 2. Setup virtual environment & install dependensi
 python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-# macOS / Linux:
-# source .venv/bin/activate
+.venv\Scripts\Activate.ps1       # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 
-# 3. (Opsional) Tarik ulang data live 5 kota (data.gov.sg, NYC DOF, UK Land Registry, ECB FX, Kaggle)
-python -m data_connectors.global_etl
+# 3. Jalankan dashboard interaktif 6 halaman (Editorial Light UI)
+python manage.py app
 
-# 4. (Opsional) Latih ulang semua model & perbarui models/metrics.json
-python train_models.py
-
-# 5. Jalankan unit test & headless Streamlit AppTest (10 halaman)
-pytest -v
-
-# 6. Luncurkan dashboard interaktif KHOR GLOBAL
-streamlit run app.py
+# Perintah tambahan (ETL, Training, Notebook, Testing)
+python manage.py etl             # Refresh API live 5 kota + ECB FX
+python manage.py train           # Latih ulang 8 pipeline ML & models/metrics.json
+python manage.py notebook        # Eksekusi ulang 10-chapter main.ipynb end-to-end
+python manage.py test            # Syntax check + 20 unit & headless AppTest
 ```
 
-### Menjalankan via Docker (Multi-Stage Non-Root)
+### Menjalankan via Docker
 ```bash
-docker build -t khor-global:latest .
-docker run -p 8501:8501 khor-global:latest
+docker compose up --build
 ```
 
 ---
@@ -147,29 +140,35 @@ docker run -p 8501:8501 khor-global:latest
 
 ```text
 .
-├── app.py                         # Entrypoint Streamlit multipage (KHOR GLOBAL, 5-currency selector)
-├── analytics_core.py              # Engine ekonometrika (HC3 OLS, Moran's I), Markowitz SLSQP, arbitrase pajak, DSCR
+├── app.py                         # Entrypoint Streamlit 6-halaman (Editorial Light Blueprint, 5 mata uang live)
+├── manage.py                      # CLI 1 perintah (app | etl | train | notebook | test | all)
+├── main.ipynb                     # Notebook riset 10-chapter tereksekusi penuh (15 sel kode, 0 error)
+├── train_models.py                # Pipeline pelatihan reproducible (8 model ML + plots/models + metrics.json)
 ├── data_validation.py             # Kontrak kualitas data 5 kota kanonik & 5 tabel Dubai
-├── train_models.py                # Pipeline pelatihan reproducible (Global AVM + Dubai Flagship + metrics.json)
-├── main.ipynb                     # Notebook riset 5 kota tereksekusi penuh (end-to-end)
+├── analytics_core.py              # Facade kompatibilitas ke paket modular core/
+├── core/
+│   ├── formatting.py              # Konversi kurs, unit area, & notasi signifikansi
+│   ├── econometrics.py            # Moran's I & HC3 Hedonic OLS untuk DXB, JKT, SGP, LON, NYC
+│   ├── finance_dss.py             # KPR EMI, Buy-to-Let, 2D DSCR, Markowitz Dubai, Deal Screener, Shapley
+│   └── global_dss.py              # Arbitrase pajak 5 negara & Cross-Border Markowitz SLSQP
 ├── data_connectors/
 │   └── global_etl.py              # ETL multi-sumber live (data.gov.sg, NYC DOF, UK PPD, ECB FX, Kaggle)
-├── app_pages/                     # 10 halaman modular Streamlit (Global 5-City + Dubai Deep-Dive + Governance)
-├── utils/
-│   └── ui_helpers.py              # Caching, konversi 5 mata uang live, & komponen UI bersama
-├── data/                          # Artefak kanonik 5 kota (global_canonical.csv.gz, monthly index, SG yields, fx_rates.json)
-├── models/                        # Artefak model .joblib, zone_clusters.csv, dan metrics.json
-├── plots/                         # Visualisasi riset resolusi tinggi (global_*.png & dubai deep-dive)
-├── tests/                         # Unit tests (analytics_core, data_validation) & headless AppTest (10 halaman)
+├── app_pages/                     # 6 halaman modular Streamlit (01_global_overview .. 06_data_governance)
+├── utils/ui_helpers.py            # Caching, 5-currency live FX, & tema Plotly Editorial Light
+├── data/                          # Artefak kanonik 5 kota & snapshot kurs ECB (fx_rates.json)
+├── models/                        # Artefak .joblib terkompresi, klaster CSV, & metrics.json
+├── plots/                         # 36 grafik terorganisir (global_eda/ | cities/{5 kota}/ | models/)
+├── docs/DATA_DICTIONARY.md        # Kamus data terpadu 5 kota + 5 tabel relasional Dubai
+├── tests/                         # 20 unit test & headless AppTest 6 halaman
 ├── .github/workflows/ci.yml       # Continuous Integration (py_compile + pytest)
-├── Dockerfile                     # Multi-stage hardened container (non-root appuser + healthcheck)
-└── requirements.txt               # Dependensi Python
+├── Dockerfile & docker-compose.yml
+└── requirements.txt
 ```
 
 ---
 
 ## 7. Disclaimer Analitik & Regulasi
 
-- **Bukan Nasihat Keuangan / Hukum:** Seluruh tarif pajak masuk (seperti Singapore ABSD/BSD, UK SDLT, Dubai 4% DLD, NYC Transfer/Mansion Tax, maupun BPHTB/PPh Final Indonesia) serta ambang batas seperti **UAE Golden Visa (`AED 2.000.000`)** digunakan sebagai **proksi indikatif untuk simulasi skenario**, bukan penentuan kepatuhan hukum, kelayakan visa, atau keputusan kredit resmi.
-- **Asosiasi vs. Kausalitas:** Koefisien *Hedonic OLS* dan atribusi fitur lokal mengukur **asosiasi kondisional** pada data observasional dan tidak membuktikan hubungan kausal secara eksperimental.
-- **Skenario Portofolio & Proyeksi:** Hasil Markowitz `SLSQP`, *Buy-to-Let Cash Flow*, DSCR *stress test*, dan tren Prophet bergantung pada asumsi *hold period*, *vacancy*, suku bunga, serta kovarians historis yang tidak menjamin kinerja di masa depan.
+- **Bukan Nasihat Keuangan / Hukum:** Seluruh tarif pajak masuk (Singapore ABSD/BSD, UK SDLT, Dubai 4% DLD, NYC Transfer/Mansion Tax, BPHTB/PPh Final Indonesia) serta ambang batas **UAE Golden Visa (`AED 2.000.000`)** adalah **proksi indikatif untuk simulasi skenario**, bukan penentuan kepatuhan hukum, kelayakan visa, atau keputusan kredit.
+- **Asosiasi vs. Kausalitas:** Koefisien *Hedonic OLS* dan atribusi fitur lokal mengukur **asosiasi kondisional** pada data observasional, bukan kausalitas eksperimental.
+- **Simulasi & Proyeksi:** Hasil Markowitz `SLSQP`, DSCR *stress test*, dan tren Prophet bergantung pada asumsi *hold period*, suku bunga, serta kovarians historis yang tidak menjamin kinerja masa depan.
